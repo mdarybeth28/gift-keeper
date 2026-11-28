@@ -4361,7 +4361,16 @@ function init(){
   sb.auth.getSession().then(function(r){
     var session = r.data && r.data.session;
     if (session && session.user){ user = session.user; gateAndEnter(); }
-    else showScreen("frontScreen");
+    else {
+      showScreen("frontScreen");
+      /* Straight-in peek door (2026-11-28): a link carrying ?peek=1
+         walks a signed-out visitor right into the sample list — no
+         button hunt. A signed-in session always wins, so this can
+         never switch a real user's account. */
+      try {
+        if (new URLSearchParams(window.location.search).get("peek") === "1") peekSignIn();
+      } catch (e) {}
+    }
   });
   sb.auth.onAuthStateChange(function(event, session){
     if (event === "SIGNED_OUT"){ user = null; cloudReady = false; showScreen("frontScreen"); }
@@ -4392,9 +4401,10 @@ function tryUnlock(){
    uses the page's own publishable key (the same one the app uses). */
 (function(){
   try {
-    var from = null;
-    try { from = new URLSearchParams(window.location.search).get("from"); } catch (e) {}
+    var from = null, peek = null;
+    try { var qs = new URLSearchParams(window.location.search); from = qs.get("from"); peek = qs.get("peek"); } catch (e) {}
     if (from) { from = String(from).slice(0, 60); if (!from) from = null; }
+    if (peek === "1") from = "peek-" + (from || "link");
     var path = "/"; try { path = window.location.pathname || "/"; } catch (e) {}
     fetch(SUPABASE_URL + "/rest/v1/page_visits", {
       method: "POST",
