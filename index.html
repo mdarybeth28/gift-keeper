@@ -4363,12 +4363,12 @@ function init(){
     if (session && session.user){ user = session.user; gateAndEnter(); }
     else {
       showScreen("frontScreen");
-      /* Straight-in peek door (2026-11-28): a link carrying ?peek=1
+      /* Straight-in peek door (2026-11-28): a link carrying ?peek=…
          walks a signed-out visitor right into the sample list — no
          button hunt. A signed-in session always wins, so this can
          never switch a real user's account. */
       try {
-        if (new URLSearchParams(window.location.search).get("peek") === "1") peekSignIn();
+        if (new URLSearchParams(window.location.search).get("peek")) peekSignIn();
       } catch (e) {}
     }
   });
@@ -4404,7 +4404,7 @@ function tryUnlock(){
     var from = null, peek = null;
     try { var qs = new URLSearchParams(window.location.search); from = qs.get("from"); peek = qs.get("peek"); } catch (e) {}
     if (from) { from = String(from).slice(0, 60); if (!from) from = null; }
-    if (peek === "1") from = "peek-" + (from || "link");
+    if (peek) from = "peek-" + (peek === "1" ? (from || "link") : String(peek).slice(0, 40));
     var path = "/"; try { path = window.location.pathname || "/"; } catch (e) {}
     fetch(SUPABASE_URL + "/rest/v1/page_visits", {
       method: "POST",
