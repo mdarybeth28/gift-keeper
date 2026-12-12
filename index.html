@@ -209,6 +209,7 @@ var SEASONS = [
       <p style="font-weight:700;background:var(--green-soft);border-radius:12px;padding:12px 14px;margin:12px 0;">🔒 No ads. I only count visits — clicks through the door, not people. I don't track you like other apps do, I don't listen to conversations, and there's no message or contacts permission. None of that mess. I don't sell your info, ever. For your account I just need your email — you pick your password. Your list only holds what you add to it, it's private to your sign-in, and I don't look at it. Turn on the optional PIN lock and Gift Keeper asks for your PIN when it opens on that device, so snooping eyes can't just open your list. Your card goes to Stripe, not me.</p>
       <p><a class="btn" href="https://buy.stripe.com/14A9AT2O26mPfSd8030ZW04">Get Gift Keeper — $15.99 a year</a></p>
       <p><a class="btn" href="https://buy.stripe.com/00w00jewK9z121n6VZ0ZW05">Start monthly — $2.99 a month</a></p>
+      <p class="muted">Not sure yet? Do monthly — if you don't like it, cancel anytime.</p>
       <p class="muted">Paying lets you in by itself — no waiting on me. Check out with the same email you'll sign in with, then watch that inbox for your welcome note.</p>
     </div>
     <div class="card center">
@@ -800,7 +801,7 @@ var SEASONS = [
           </div>
           <div id="delStep2" class="hidden">
             <p><b>This deletes your gift list and your account for good. It can't be undone.</b></p>
-            <p class="small muted">One important thing: deleting your account does <b>not</b> by itself give back the $15.99 a year you pay, and it does <b>not</b> stop the yearly charge either — the subscription keeps renewing until it's cancelled in Stripe. To cancel, tap 💬 Send feedback above (or email Marybeth) and she'll stop it for you — or use the subscription link in the receipt emails Stripe sends you. Refunds are Marybeth's call the same way: ask within 14 days of a payment and you'll get that payment back, just like the Terms promise.</p>
+            <p class="small muted">One important thing: deleting your account does <b>not</b> stop your subscription — it keeps renewing until it's cancelled in Stripe. To cancel, tap 💬 Send feedback above (or email Marybeth) and she'll stop it for you — or use the subscription link in the receipt emails Stripe sends you. Cancelling stops the next charge.</p>
             <label for="delConfirmEmail">Type your email to be sure</label>
             <input id="delConfirmEmail" type="email" autocomplete="off" placeholder="you@example.com">
             <div id="delMsg" class="msg"></div>
@@ -839,13 +840,13 @@ var SEASONS = [
       <p><button class="iconbtn" data-legalback type="button">← Back</button></p>
       <div class="card">
         <h1>Gift Keeper — Privacy</h1>
-        <p class="muted">Last updated: November 2026</p>
+        <p class="muted">Last updated: December 2026</p>
         <p>Gift Keeper is run by Mary Beth (Mary Beth's Finds). Questions: use the Send feedback button inside Gift Keeper.</p>
         <p>What Gift Keeper keeps: your email address, and the gift lists you type in — people, gifts, hiding places, dates, and amounts you choose to add. That's it. Your list is saved to your account in the cloud, so it's there when you sign in on any device — not only on one phone.</p>
         <p>If you tap "📸 Read a screenshot or label" on the gift form, that one photo goes to Google's Gemini reader, which reads the words on it and hands them back to the form for you to check — nothing is saved until you tap Save gift. The reader never hands back home addresses from a label, and Gift Keeper keeps a fingerprint of the photo plus the words it read, so reading the same photo again is free. The same goes for loading a wish list from a photo and for adding gifts from an order email screenshot: those photos go to the same reader, you check everything it read, and nothing is saved until you tap Save. The full plain-words version lives on the Privacy page in Settings.</p>
         <p>What it does NOT do: no ads, no trackers, and your list is never sold or shared with anyone. Nobody else can see your list — every person's list is private to their own sign-in.</p>
         <p>Payments are handled by Stripe. Gift Keeper never sees or stores your card number.</p>
-        <p>If you want your account and your list deleted, you can do it yourself in Settings — look for "Delete my account" — or send a feedback message inside the app and it will be removed. Deleting does not by itself refund the $15.99 a year, and it doesn't cancel the subscription either — refunds and cancellations are Marybeth's call, as the Terms promise.</p>
+        <p>If you want your account and your list deleted, you can do it yourself in Settings — look for "Delete my account" — or send a feedback message inside the app and it will be removed. Deleting doesn't cancel the subscription — to cancel, use Send feedback or the subscription link in your Stripe receipt emails. Cancelling stops the next charge.</p>
       </div>
     </section>
 
@@ -854,11 +855,11 @@ var SEASONS = [
       <p><button class="iconbtn" data-legalback type="button">← Back</button></p>
       <div class="card">
         <h1>Gift Keeper — Terms</h1>
-        <p class="muted">Last updated: November 2026</p>
-        <p>Gift Keeper costs $15.99 a year. It renews once a year until you cancel, and there are never any ads. Paying gives you your own Gift Keeper account, let in by itself as soon as your payment goes through.</p>
+        <p class="muted">Last updated: December 2026</p>
+        <p>Gift Keeper costs $15.99 a year, or $2.99 a month. It renews until you cancel, and there are never any ads. Paying gives you your own Gift Keeper account, let in by itself as soon as your payment goes through.</p>
         <p>Check out with the same email you will sign in with, so your payment and your account match.</p>
-        <p>Refunds: if Gift Keeper doesn't work for you, ask within 14 days of a payment and you'll get that payment back.</p>
-        <p>To cancel: tap 💬 Send feedback inside the app (or email Marybeth) and she'll stop it for you — or use the subscription link in the receipt emails Stripe sends you. Cancelling stops the next yearly charge; Gift Keeper stays open for you until the year you paid for runs out.</p>
+        <p>Not sure yet? Start monthly for $2.99 — if you don't like it, cancel anytime.</p>
+        <p>To cancel: tap 💬 Send feedback inside the app (or email Marybeth) and she'll stop it for you — or use the subscription link in the receipt emails Stripe sends you. Cancelling stops the next charge; Gift Keeper stays open for you until the time you already paid for runs out.</p>
         <p>Gift Keeper is a helper for your own lists. Keep your sign-in and your PIN to yourself — the PIN lock only works on your own phone.</p>
       </div>
     </section>
@@ -895,10 +896,9 @@ var SEASONS = [
    stays off until the person types their own sign-in email. The
    call goes to the new delete-account Edge Function (JWT ON),
    which deletes ONLY the caller's own account and rows for real.
-   The warning says plainly that deleting does not refund the
-   $15.99-a-year subscription by itself, and it does not cancel
-   the subscription either — cancellations and refunds are
-   Marybeth's hand call.
+   The warning says plainly that deleting does not cancel
+   the subscription — cancelling is Marybeth's hand call or
+   the subscription link in the Stripe receipt emails.
    Send-this-photo-to-Mary link (2026-11-09, NOT yet live):
    Mary's catch — in Buddy and Pet Keeper a failed read offers
    "send this photo to Mary" on the SAME screen, but Gift's
