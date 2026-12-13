@@ -206,7 +206,7 @@ var SEASONS = [
       <p style="font-size:1.2rem;font-weight:800;">$15.99 a year — or $2.99 a month. No ads, ever.</p>
       <p class="muted">$15.99 for the whole year — that's only $1.33 a month, with no ads. Keeping track of holidays, birthdays, anniversaries, your budget, and what you spend — by person and by occasion.</p>
       <p style="font-weight:700;">📸 It even reads your photos — snap a wish list or an order screenshot, and the gift saves itself under the right person. No typing it all in.</p>
-      <p style="font-weight:700;background:var(--green-soft);border-radius:12px;padding:12px 14px;margin:12px 0;">🔒 No ads. I only count visits — clicks through the door, not people. I don't track you like other apps do, I don't listen to conversations, and there's no message or contacts permission. None of that mess. I don't sell your info, ever. For your account I just need your email — you pick your password. Your list only holds what you add to it, it's private to your sign-in, and I don't look at it. Turn on the optional PIN lock and Gift Keeper asks for your PIN when it opens on that device, so snooping eyes can't just open your list. Your card goes to Stripe, not me.</p>
+      <p style="font-weight:700;background:var(--green-soft);border-radius:12px;padding:12px 14px;margin:12px 0;">🔒 No ads. I only count visits — clicks through the door, not people. I don't track you like other apps do, the microphone only turns on if you tap “Say it” and speak — never in the background — and there's no message or contacts permission. None of that mess. I don't sell your info, ever. For your account I just need your email — you pick your password. Your list only holds what you add to it, it's private to your sign-in, and I don't look at it. Turn on the optional PIN lock and Gift Keeper asks for your PIN when it opens on that device, so snooping eyes can't just open your list. Your card goes to Stripe, not me.</p>
       <p><a class="btn" href="https://buy.stripe.com/14A9AT2O26mPfSd8030ZW04">Get Gift Keeper — $15.99 a year</a></p>
       <p><a class="btn" href="https://buy.stripe.com/00w00jewK9z121n6VZ0ZW05">Start monthly — $2.99 a month</a></p>
       <p class="muted">Not sure yet? Do monthly — if you don't like it, cancel anytime.</p>
@@ -371,6 +371,17 @@ var SEASONS = [
       <div class="card">
         <h1 id="personFormTitle">Add a person</h1>
         <p class="muted small">Only their name is needed. You can add the rest later.</p>
+        <div id="pfVoiceWrap">
+          <h3>🎤 Say it instead (optional)</h3>
+          <p class="small muted" style="margin-top:0;">Tap Say it and say something like “Jane Doe, my neighbor, birthday May 10, likes lavender soap.” The microphone only turns on when you tap it. Nothing is saved — you check the form and tap Save person yourself. If Say it doesn't work here, tap the box and use your keyboard's microphone, or type it.</p>
+          <textarea id="pfVoiceText" placeholder="Jane Doe, my neighbor, birthday May 10, likes lavender soap"></textarea>
+          <div class="btnrow">
+            <button class="btn plain" id="pfVoiceBtn" type="button">🎤 Say it</button>
+            <button class="btn secondary" id="pfVoiceFillBtn" type="button">Fill the form</button>
+            <button class="btn secondary hidden" id="pfVoiceCancelBtn" type="button">Cancel</button>
+          </div>
+          <p id="pfVoiceNote" class="hidden" style="background:var(--green-soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;"></p>
+        </div>
         <label for="pfName">Their name *</label>
         <input id="pfName" type="text" placeholder="For example: Jane Doe" autocomplete="off">
         <label for="pfRel">Who are they to you? (optional)</label>
@@ -464,6 +475,17 @@ var SEASONS = [
       <p><button class="iconbtn" id="giftFormBack" type="button">← Back</button></p>
       <div class="card">
         <h1 id="giftFormTitle">Add a gift</h1>
+        <div id="gfVoiceWrap">
+          <h3>🎤 Say it instead (optional)</h3>
+          <p class="small muted" style="margin-top:0;">Tap Say it and say something like “blue sweater for Jacob, hid it in the spare closet.” The microphone only turns on when you tap it. Nothing is saved — you check the form and tap Save gift yourself. If Say it doesn't work here, tap the box and use your keyboard's microphone, or type it.</p>
+          <textarea id="gfVoiceText" placeholder="Blue sweater for Jacob, hid it in the spare closet"></textarea>
+          <div class="btnrow">
+            <button class="btn plain" id="gfVoiceBtn" type="button">🎤 Say it</button>
+            <button class="btn secondary" id="gfVoiceFillBtn" type="button">Fill the form</button>
+            <button class="btn secondary hidden" id="gfVoiceCancelBtn" type="button">Cancel</button>
+          </div>
+          <p id="gfVoiceNote" class="hidden" style="background:var(--green-soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;"></p>
+        </div>
         <h3>📸 Read a screenshot or label (optional)</h3>
         <p class="small muted" style="margin-top:0;">Ordered it online? Pick the order screenshot, or a photo of the shipping label, and Gift Keeper reads the gift's name, price, tracking and more into the form for you. Nothing is saved by the read — you check everything and tap Save gift yourself.</p>
         <p><button class="btn plain" id="gfReadBtn" type="button">📸 Read a screenshot or label</button></p>
@@ -844,6 +866,7 @@ var SEASONS = [
         <p>Gift Keeper is run by Mary Beth (Mary Beth's Finds). Questions: use the Send feedback button inside Gift Keeper.</p>
         <p>What Gift Keeper keeps: your email address, and the gift lists you type in — people, gifts, hiding places, dates, and amounts you choose to add. That's it. Your list is saved to your account in the cloud, so it's there when you sign in on any device — not only on one phone.</p>
         <p>If you tap "📸 Read a screenshot or label" on the gift form, that one photo goes to Google's Gemini reader, which reads the words on it and hands them back to the form for you to check — nothing is saved until you tap Save gift. The reader never hands back home addresses from a label, and Gift Keeper keeps a fingerprint of the photo plus the words it read, so reading the same photo again is free. The same goes for loading a wish list from a photo and for adding gifts from an order email screenshot: those photos go to the same reader, you check everything it read, and nothing is saved until you tap Save. The full plain-words version lives on the Privacy page in Settings.</p>
+        <p>If you tap "🎤 Say it" on an add form, the microphone turns on only then, while you speak — never in the background. Your browser or phone turns your speech into words, and depending on the browser or phone, that speech may be handled by its maker's speech service (for example Apple or Google). Gift Keeper receives the words, keeps no recording, fills the form for you to check, and saves nothing until you tap Save yourself. You can always type instead.</p>
         <p>What it does NOT do: no ads, no trackers, and your list is never sold or shared with anyone. Nobody else can see your list — every person's list is private to their own sign-in.</p>
         <p>Payments are handled by Stripe. Gift Keeper never sees or stores your card number.</p>
         <p>If you want your account and your list deleted, you can do it yourself in Settings — look for "Delete my account" — or send a feedback message inside the app and it will be removed. Deleting doesn't cancel the subscription — to cancel, use Send feedback or the subscription link in your Stripe receipt emails. Cancelling stops the next charge.</p>
@@ -1866,6 +1889,8 @@ function openPersonForm(id){
   $("pfFavorites").value = p ? (p.favorites || "") : "";
   $("pfHobbies").value = p ? (p.hobbies || "") : "";
   $("pfNotes").value = p ? (p.notes || "") : "";
+  $("pfVoiceWrap").classList.toggle("hidden", !!p);
+  $("pfVoiceText").value = ""; voiceSay("person", "");
   showView("view-person-form");
 }
 function savePerson(){
@@ -2187,6 +2212,8 @@ function openGiftForm(giftId, personId){
   fillCarrierSelect(g ? (g.carrier || "") : "");
   $("gfTracking").value = g ? (g.trackingNumber || "") : "";
   $("giftDeleteWrap").classList.toggle("hidden", !g);
+  $("gfVoiceWrap").classList.toggle("hidden", !!g);
+  $("gfVoiceText").value = ""; voiceSay("gift", "");
   showView("view-gift-form");
 }
 function refreshGiftPhotoPreviews(){
@@ -2264,6 +2291,205 @@ function deleteGiftFromForm(){
   toast(g.name + " was deleted.");
   openPerson(pid);
 }
+
+/* ---------- voice add: say it, check it, save it yourself ----------
+   The microphone starts ONLY from a tap on a Say it button. There is
+   no background listening. The browser/phone turns speech into words;
+   Gift Keeper keeps no recording. Where that speech button is not
+   available (some browsers and app webviews), the same box accepts
+   typing or the phone keyboard's own microphone. Parsing happens
+   here in the page, fills the ordinary add form, and never calls a
+   save function: the person checks everything and taps Save. */
+// VOICE_ADD_START
+function voiceTrim(s){
+  return String(s || "").replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "").trim();
+}
+function voiceEscRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function voiceNumberWords(s){
+  var ones = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,
+    eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+  var tens = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  var words = String(s || "").toLowerCase().replace(/-/g, " ").split(/\s+/), total = 0, used = false;
+  words.forEach(function(w){
+    if (ones[w] != null){ total += ones[w]; used = true; }
+    else if (tens[w] != null){ total += tens[w]; used = true; }
+    else if (w === "hundred" && used){ total = (total || 1) * 100; }
+  });
+  return used ? total : null;
+}
+function voiceParseGift(text, people, holidays){
+  var work = " " + voiceTrim(text) + " ", out = {};
+  people = people || []; holidays = holidays || [];
+  var m = work.match(/\b(?:hid(?:den)?(?: it)?|hiding (?:spot|place)(?: is)?|put it|stashed it|it'?s hidden)\s+((?:in|on|under|behind|at)\s+[^,.]+|[^,.]+)/i);
+  if (m){ out.hiding = voiceTrim(m[1].replace(/^(?:in|at)\s+the\s+/i, "").replace(/^the\s+/i, "")); work = work.replace(m[0], " "); }
+  m = work.match(/\$\s*(\d+(?:\.\d{1,2})?)/) || work.match(/\b(\d+(?:\.\d{1,2})?)\s*dollars?(?:\s+and\s+(\d{1,2})\s*cents?)?/i);
+  if (m){
+    out.price = (Number(m[1]) + (m[2] ? Number(m[2]) / 100 : 0)).toFixed(2);
+    work = work.replace(m[0], " ");
+  } else {
+    m = work.match(/\b((?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred| |-)+)\s+dollars?\b/i);
+    if (m && voiceNumberWords(m[1]) != null){ out.price = voiceNumberWords(m[1]).toFixed(2); work = work.replace(m[0], " "); }
+  }
+  work = work.replace(/\b(?:it (?:cost|was)|cost|for|paid)\s*$/i, " ");
+  var occasions = holidays.map(function(h){ return h.label || h; })
+    .concat(["Birthday","Anniversary","Graduation","Baby shower","Wedding"])
+    .sort(function(a,b){ return b.length - a.length; });
+  occasions.some(function(label){
+    var r = new RegExp("\\b(?:for\\s+)?" + voiceEscRe(label) + "\\b", "i"), hit = work.match(r);
+    if (!hit) return false;
+    out.occasion = label; work = work.replace(hit[0], " "); return true;
+  });
+  if (/\bwrapped\b/i.test(work)) out.status = "wrapped";
+  else if (/\b(?:already\s+)?(?:gave|given)\b/i.test(work)) out.status = "given";
+  else if (/\b(?:thinking about|idea|want to buy|might buy|haven'?t bought)\b/i.test(work)) out.status = "thinking";
+  else if (/\b(?:bought|purchased|ordered|got|picked up)\b/i.test(work)) out.status = "purchased";
+  var sorted = people.slice().sort(function(a,b){ return b.name.length - a.name.length; }), matched = null;
+  sorted.some(function(p){
+    var r = new RegExp("\\b(?:for\\s+)?" + voiceEscRe(p.name) + "(?:'s)?\\b", "i"), hit = work.match(r);
+    if (!hit) return false;
+    matched = p; work = work.replace(hit[0], " "); return true;
+  });
+  if (!matched){
+    var firsts = {};
+    people.forEach(function(p){ var f = p.name.split(/\s+/)[0].toLowerCase(); (firsts[f] = firsts[f] || []).push(p); });
+    Object.keys(firsts).some(function(f){
+      var r = new RegExp("\\b(?:for\\s+)?" + voiceEscRe(f) + "(?:'s)?\\b", "i"), hit = work.match(r);
+      if (!hit) return false;
+      if (firsts[f].length === 1) matched = firsts[f][0];
+      else out.ambiguousPerson = firsts[f][0].name.split(/\s+/)[0];
+      work = work.replace(hit[0], " "); return true;
+    });
+  }
+  if (matched){ out.personId = matched.id; out.personName = matched.name; }
+  else if (!out.ambiguousPerson){
+    m = work.match(/\bfor\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b/);
+    if (m){ out.unknownPerson = m[1]; work = work.replace(m[0], " "); }
+  }
+  work = work
+    .replace(/\b(?:thinking about|want to buy|might buy|haven'?t bought|already wrapped|wrapped|already gave|gave|given|bought|purchased|ordered|picked up)\b/gi, " ")
+    .replace(/^\s*(?:please\s+)?(?:add|put|save|i|we|got|it'?s|this is|a gift|gift)\b/gi, " ")
+    .replace(/\b(?:it cost|cost|paid|for)\s*$/i, " ")
+    .replace(/\b(?:and|then)\s*$/i, " ");
+  out.name = voiceTrim(work).replace(/^(?:a|an|the)\s+/i, "").replace(/\s+(?:and|then|for)$/i, "");
+  if (/^(?:i|we|got|add)$/i.test(out.name)) out.name = "";
+  return out;
+}
+function voiceParsePerson(text){
+  var work = " " + voiceTrim(text) + " ", out = {}, m;
+  var months = {january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+  m = work.match(/\bbirthday(?:\s+is)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/i);
+  if (m){
+    out.birthday = (m[3] || "2000") + "-" + String(months[m[1].toLowerCase()]).padStart(2,"0") + "-" + String(m[2]).padStart(2,"0");
+    out.birthdayYearGiven = !!m[3]; work = work.replace(m[0], " ");
+  }
+  function take(key, re){ var hit = work.match(re); if (hit){ out[key] = voiceTrim(hit[1]); work = work.replace(hit[0], " "); } }
+  take("favorites", /\b(?:likes|loves|favorite things?(?: are| is)?)\s+([^,.]+)/i);
+  take("hobbies", /\b(?:hobbies(?: are)?|enjoys|into)\s+([^,.]+)/i);
+  take("notes", /\b(?:remember|good to remember)\s+([^,.]+)/i);
+  if (!out.notes) take("notes", /\b((?:please avoid|avoid|allergic to)\s+[^,.]+)/i);
+  var sizes = [];
+  work = work.replace(/\b(?:size\s+[^,.]+|sweater\s+(?:small|medium|large|extra large|xl)|shoes?\s+[0-9]+(?:\.[0-9]+)?)/gi,
+    function(x){ sizes.push(voiceTrim(x)); return " "; });
+  if (sizes.length) out.sizes = sizes.join(", ");
+  var rels = ["mother in law","father in law","mom","mother","dad","father","sister","brother","daughter","son",
+    "granddaughter","grandson","grandma","grandpa","aunt","uncle","cousin","wife","husband","neighbor","coworker","boss","friend"];
+  rels.some(function(r){
+    var hit = work.match(new RegExp("\\b(?:my\\s+)?" + voiceEscRe(r) + "\\b", "i"));
+    if (!hit) return false;
+    out.relationship = r.charAt(0).toUpperCase() + r.slice(1); work = work.replace(hit[0], " "); return true;
+  });
+  if (out.relationship){
+    out.category = /coworker|boss/i.test(out.relationship) ? "Work"
+      : /friend|neighbor/i.test(out.relationship) ? "Friends" : "Family";
+  }
+  work = work.replace(/^\s*(?:please\s+)?(?:add|new person|person|this is)\b/gi, " ");
+  out.name = voiceTrim(work.split(",")[0]).replace(/^(?:a|an|the)\s+/i, "");
+  return out;
+}
+var voiceRecognition = null, voiceKind = "", voiceCancelled = false, voiceBefore = "";
+function voiceEls(kind){
+  return kind === "gift"
+    ? {text:$("gfVoiceText"), note:$("gfVoiceNote"), btn:$("gfVoiceBtn"), cancel:$("gfVoiceCancelBtn")}
+    : {text:$("pfVoiceText"), note:$("pfVoiceNote"), btn:$("pfVoiceBtn"), cancel:$("pfVoiceCancelBtn")};
+}
+function voiceSay(kind, text){ var e = voiceEls(kind); e.note.textContent = text || ""; e.note.classList.toggle("hidden", !text); }
+function voiceResetButtons(){
+  ["gift","person"].forEach(function(k){ var e = voiceEls(k); if (e.btn) e.btn.textContent = "🎤 Say it"; if (e.cancel) e.cancel.classList.add("hidden"); });
+}
+function applyGiftVoice(){
+  var words = $("gfVoiceText").value.trim();
+  if (!words){ voiceSay("gift", "Say or type the gift first — for example: blue sweater for Jacob, hid it in the spare closet."); return; }
+  var r = voiceParseGift(words, state.people.filter(function(p){ return !p.archived; }), HOLIDAYS), filled = [], extra = "";
+  if (r.personId){ gfApplyRecipientPick(r.personId); fillOccasionSelect(r.personId, r.occasion || ""); filled.push("who it's for (" + r.personName + ")"); }
+  else if (r.unknownPerson || r.ambiguousPerson){
+    gfSetPicked([]);
+    extra = r.unknownPerson
+      ? " “" + r.unknownPerson + "” is not in your people yet, so nobody was picked — add them first, or tap the right name."
+      : " More than one " + r.ambiguousPerson + " is in your people, so nobody was picked — tap the right name.";
+  }
+  if (r.name){ $("gfName").value = r.name; filled.push("the gift"); }
+  if (r.price){ $("gfPrice").value = r.price; filled.push("the price"); }
+  if (r.hiding){ $("gfHiding").value = r.hiding; filled.push("where you hid it"); }
+  if (r.occasion){
+    if (!r.personId) fillOccasionSelect(gfFirstPicked(), r.occasion);
+    $("gfOccasion").value = r.occasion; filled.push("the occasion");
+  }
+  if (r.status){ setSeg($("gfStatusSeg"), "data-status", r.status); filled.push("how far along it is"); }
+  voiceSay("gift", "🎤 Nothing is saved yet." + (filled.length ? " Filled in: " + filled.join(", ") + "." : " I couldn't pick the details out of those words.") + extra + " Check it all over, fix anything, then tap Save gift yourself.");
+}
+function applyPersonVoice(){
+  var words = $("pfVoiceText").value.trim();
+  if (!words){ voiceSay("person", "Say or type the person first — for example: Jane Doe, my neighbor, birthday May 10, likes lavender soap."); return; }
+  var r = voiceParsePerson(words), filled = [];
+  if (r.name){ $("pfName").value = r.name; filled.push("their name"); }
+  if (r.relationship){ $("pfRel").value = r.relationship; filled.push("who they are to you"); }
+  if (r.birthday){ $("pfBirthday").value = r.birthday; filled.push("their birthday" + (r.birthdayYearGiven ? "" : " (Gift Keeper only keeps the month and day)")); }
+  if (r.category) setSeg($("pfCatSeg"), "data-cat", r.category);
+  if (r.sizes){ $("pfSizes").value = r.sizes; filled.push("sizes"); }
+  if (r.favorites){ $("pfFavorites").value = r.favorites; filled.push("favorite things"); }
+  if (r.hobbies){ $("pfHobbies").value = r.hobbies; filled.push("hobbies"); }
+  if (r.notes){ $("pfNotes").value = r.notes; filled.push("a note to remember"); }
+  voiceSay("person", "🎤 Nothing is saved yet." + (filled.length ? " Filled in: " + filled.join(", ") + "." : " I couldn't pick the details out of those words.") + " Check it all over, fix anything, then tap Save person yourself.");
+}
+function startVoice(kind){
+  var e = voiceEls(kind), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (voiceRecognition) return;
+  if (!SR){
+    voiceSay(kind, "The Say it button doesn't work in this browser or app. Tap the box above and use your keyboard's microphone, or type it — then tap Fill the form.");
+    e.text.focus(); return;
+  }
+  voiceKind = kind; voiceCancelled = false; voiceBefore = e.text.value;
+  var rec = new SR(); voiceRecognition = rec;
+  rec.lang = "en-US"; rec.continuous = false; rec.interimResults = true;
+  e.btn.textContent = "🎤 Listening… tap Cancel to stop"; e.cancel.classList.remove("hidden");
+  voiceSay(kind, "Listening now — only because you tapped Say it. Speak, then pause.");
+  rec.onresult = function(ev){
+    var words = "";
+    for (var i = 0; i < ev.results.length; i++) words += ev.results[i][0].transcript;
+    e.text.value = voiceTrim(words);
+  };
+  rec.onerror = function(ev){
+    if (voiceCancelled) return;
+    voiceSay(kind, ev.error === "not-allowed" || ev.error === "service-not-allowed"
+      ? "The microphone wasn't allowed here. Tap the box above and use your keyboard's microphone, or type it — then tap Fill the form."
+      : "That didn't come through. Try Say it again, or tap the box above and use your keyboard's microphone or type it.");
+  };
+  rec.onend = function(){
+    var wasCancelled = voiceCancelled; voiceRecognition = null; voiceResetButtons();
+    if (wasCancelled){ e.text.value = voiceBefore; voiceSay(kind, "Cancelled — nothing was filled in and nothing was saved."); return; }
+    if (e.text.value.trim() && e.text.value !== voiceBefore) (kind === "gift" ? applyGiftVoice : applyPersonVoice)();
+  };
+  try { rec.start(); } catch(err){
+    voiceRecognition = null; voiceResetButtons();
+    voiceSay(kind, "The Say it button couldn't start here. Tap the box above and use your keyboard's microphone, or type it — then tap Fill the form.");
+  }
+}
+function cancelVoice(){
+  if (!voiceRecognition) return;
+  voiceCancelled = true;
+  try { voiceRecognition.abort(); } catch(e){ voiceRecognition = null; voiceResetButtons(); }
+}
+// VOICE_ADD_END
 
 /* ---------- read a screenshot or label (the 📸 door on the gift form) ----------
    Restores the Vibely-era reader on Mary's own stack: pick an order
@@ -4143,6 +4369,9 @@ function init(){
     if (editingPersonId) openPerson(editingPersonId); else showView("view-people");
   });
   $("personSaveBtn").addEventListener("click", savePerson);
+  $("pfVoiceBtn").addEventListener("click", function(){ startVoice("person"); });
+  $("pfVoiceFillBtn").addEventListener("click", applyPersonVoice);
+  $("pfVoiceCancelBtn").addEventListener("click", cancelVoice);
   $("mergeBtn").addEventListener("click", doMergePeople);
   // person detail
   $("pdEditBtn").addEventListener("click", function(){ openPersonForm(currentPersonId); });
@@ -4206,6 +4435,9 @@ function init(){
     readFileAsDataUrl($("gfShipFile").files[0], function(d){ giftShipData = d; refreshGiftPhotoPreviews(); });
   });
   $("gfShipRemove").addEventListener("click", function(){ giftShipData = null; refreshGiftPhotoPreviews(); });
+  $("gfVoiceBtn").addEventListener("click", function(){ startVoice("gift"); });
+  $("gfVoiceFillBtn").addEventListener("click", applyGiftVoice);
+  $("gfVoiceCancelBtn").addEventListener("click", cancelVoice);
   $("gfReadBtn").addEventListener("click", function(){ $("gfReadFile").click(); });
   $("gfReadFile").addEventListener("change", function(){
     var f = $("gfReadFile").files[0];
