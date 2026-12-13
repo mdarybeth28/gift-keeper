@@ -116,6 +116,24 @@
   .pwwrap{position:relative;display:block;}
   .pwwrap input{padding-right:52px;}
   .pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.25rem;padding:10px;cursor:pointer;line-height:1;}
+  /* Limited peek (2026-12-13): sample people/gifts only. The class is
+     keyed only to the shared peek account and removed for every other
+     account, so paid and review/demo logins keep the full app. */
+  body.peek-limited .peek-hide,
+  body.peek-limited #bellBtn,
+  body.peek-limited .navrow [data-nav]:not([data-nav="view-people"]),
+  body.peek-limited #view-person-form,
+  body.peek-limited #view-gift-form,
+  body.peek-limited #view-wishlist,
+  body.peek-limited #view-order,
+  body.peek-limited #view-upcoming,
+  body.peek-limited #view-notifications,
+  body.peek-limited #view-budget,
+  body.peek-limited #view-archived,
+  body.peek-limited #view-import,
+  body.peek-limited #view-feedback,
+  body.peek-limited #view-settings,
+  body.peek-limited #view-admin{display:none !important;}
 </style>
 <script>
 /* ---------- seasonal accents ----------
@@ -333,7 +351,7 @@ var SEASONS = [
   </header>
 
   <div id="peekBanner" class="hidden" style="background:#fdf3d7;border:2px solid #c9930a;border-radius:12px;padding:12px 16px;margin:14px auto 0;max-width:860px;font-size:16px;">
-    👀 <strong>You're peeking at a sample list.</strong> Poke around all you like — it tidies itself back up for the next visitor, so don't keep anything real here.
+    👀 <strong>Just a peek at a sample list.</strong> The full app is for paying customers. Want a real look around? Email <a href="mailto:affiliatefindstools@gmail.com">affiliatefindstools@gmail.com</a> and Mary can send you a login.
     <button class="btn" id="peekMakeOwn" type="button" style="display:inline-block;width:auto;margin-left:8px;">Make your own list</button>
   </div>
 
@@ -343,16 +361,16 @@ var SEASONS = [
     <section id="view-people" class="hidden">
       <h1>People</h1>
       <p class="muted">Tap a person to see their dates, sizes and gifts.</p>
-      <div class="card hidden" id="orphanNote">
+      <div class="card hidden peek-hide" id="orphanNote">
         <h2>An older list was found on this device</h2>
         <p class="muted small">Gift Keeper used to keep one shared list copy on this device, so this older copy was set aside untouched when you signed in — it was never mixed into anyone's account. Your account's list here is empty. If this older list is yours, make it yours here; if it isn't, just leave it — it stays on this device only and touches nothing.</p>
         <p><button class="btn" id="orphanRescueBtn" type="button">Make this my list</button></p>
       </div>
       <div id="peopleList"></div>
       <p id="noPeople" class="muted hidden">No one here yet. Add the first person you buy gifts for.</p>
-      <p style="margin-top:14px;"><button class="btn" id="addPersonBtn" type="button">➕ Add a person</button></p>
-      <p><button class="btn secondary" id="orderDoorBtn" type="button">📧 Add gifts from an order email</button></p>
-      <div class="card">
+      <p class="peek-hide" style="margin-top:14px;"><button class="btn" id="addPersonBtn" type="button">➕ Add a person</button></p>
+      <p class="peek-hide"><button class="btn secondary" id="orderDoorBtn" type="button">📧 Add gifts from an order email</button></p>
+      <div class="card peek-hide">
         <h2>Merge two people</h2>
         <p class="muted small">For when the same person got saved twice. Everything moves onto the one you keep; the other is deleted.</p>
         <label for="mergeA">First person</label>
@@ -416,7 +434,7 @@ var SEASONS = [
           </div>
         </div>
         <p id="pdArchivedNote" class="hidden" style="margin-top:10px;"></p>
-        <div class="btnrow">
+        <div class="btnrow peek-hide">
           <button class="btn" id="pdAddGiftBtn" type="button">➕ Add gift</button>
           <button class="btn secondary" id="pdEditBtn" type="button">✏️ Edit</button>
         </div>
@@ -424,6 +442,7 @@ var SEASONS = [
       <div class="card">
         <h2>Important dates</h2>
         <div id="pdOccasions"></div>
+        <div class="peek-hide">
         <h3>Add an occasion</h3>
         <label for="occHoliday">Pick a holiday…</label>
         <select id="occHoliday"></select>
@@ -440,6 +459,7 @@ var SEASONS = [
         <input id="occDate" type="date">
         <div id="occMsg" class="msg"></div>
         <p style="margin-top:10px;"><button class="btn secondary" id="occAddBtn" type="button">Save occasion</button></p>
+        </div>
       </div>
       <div class="card">
         <h2>Sizes and favorite things</h2>
@@ -447,8 +467,8 @@ var SEASONS = [
       </div>
       <div class="card">
         <h2>🎁 Wish List &amp; Needs</h2>
-        <p class="muted small" style="margin-top:0;">What they want or need. When you buy one, tap <b>Bought it</b> and it moves down to their gifts.</p>
-        <div style="display:flex;gap:10px;">
+        <p class="muted small peek-hide" style="margin-top:0;">What they want or need. When you buy one, tap <b>Bought it</b> and it moves down to their gifts.</p>
+        <div class="peek-hide" style="display:flex;gap:10px;">
           <input id="pdWishInput" type="text" placeholder="What do they want or need?" style="flex:1;min-width:0;">
           <button class="btn" id="pdWishAddBtn" type="button" style="flex:none;">Add</button>
         </div>
@@ -457,11 +477,11 @@ var SEASONS = [
       <div class="card">
         <h2 id="pdGiftsTitle">Gifts</h2>
         <p class="muted" id="pdSpent"></p>
-        <p><button class="btn plain" id="pdWishBtn" type="button">📷 Load a wish list from a photo</button></p>
-        <p><button class="btn plain" id="pdOrderBtn" type="button">📧 Add gifts from an order email</button></p>
+        <p class="peek-hide"><button class="btn plain" id="pdWishBtn" type="button">📷 Load a wish list from a photo</button></p>
+        <p class="peek-hide"><button class="btn plain" id="pdOrderBtn" type="button">📧 Add gifts from an order email</button></p>
         <div id="pdGifts"></div>
       </div>
-      <div class="card">
+      <div class="card peek-hide">
         <h2>Archive or delete</h2>
         <p class="muted small" id="pdArchiveText"></p>
         <div class="btnrow">
@@ -1005,8 +1025,8 @@ var SUPABASE_KEY = "sb_publishable_zLttR3cRoFjA1LyTgpDBPg_CiEQVmw9";
 var OWNER_EMAIL = "marybeth.davis28@gmail.com";
 
 /* ---------- peek inside (2026-11-28) ----------
-   One shared sample account lets a visitor walk into a real,
-   working Gift Keeper without signing up: the front-page peek
+   One shared sample account lets a visitor peek at sample people
+   and gifts without signing up (limited below): the front-page peek
    button signs them into it, and every peek entry resets the
    list to the same tidy sample family, so whatever a visitor
    pokes at never sticks and never reaches a real list. The
@@ -1019,6 +1039,24 @@ var OWNER_EMAIL = "marybeth.davis28@gmail.com";
 var PEEK_EMAIL = "affiliatefindstools+giftpeek@gmail.com";
 var PEEK_PASSWORD = "PeekSample-2026-gift";
 function isPeekUser(){ return !!user && !!user.email && user.email.toLowerCase() === PEEK_EMAIL; }
+/* Limited peek (2026-12-13, Mary's call): just some of it — the sample
+   people and their gifts, read-only. Scan/photo/order-email readers,
+   voice add, load/import, add/edit/delete forms, budget/reports,
+   archived, reminders, settings/feedback/admin stay in the full app.
+   This is keyed ONLY to the exact shared peek email above: paid accounts
+   and any separate demo/review login are untouched. Client-side only —
+   the shipped file still contains the full app's code for real users. */
+var PEEK_ALLOWED_VIEWS = ["view-people", "view-person", "view-privacy", "view-terms"];
+function peekStop(){
+  if (!isPeekUser()) return false;
+  toast("That part is in the full app for paying customers.");
+  return true;
+}
+function applyPeekLimits(){
+  document.body.classList.toggle("peek-limited", isPeekUser());
+  var b = $("peekBanner");
+  if (b) b.classList.toggle("hidden", !isPeekUser());
+}
 function peekDaysAgo(n){
   var d = new Date(); d.setDate(d.getDate() - n);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -1093,8 +1131,7 @@ function enterPeek(){
     state.lockOn = false;
   }
   var wl = $("whoLine"); if (wl) wl.textContent = "👀 Sample list";
-  var b = $("peekBanner"); if (b) b.classList.remove("hidden");
-  Array.prototype.forEach.call(document.querySelectorAll('[data-nav="view-settings"], [data-nav="view-feedback"], [data-nav="view-import"]'), function(el){ el.classList.add("hidden"); });
+  applyPeekLimits();
 }
 var STORE_KEY = "gift-keeper-v1";
 var PALETTE = ["#1f6f5c","#b45309","#1d4ed8","#7c3aed","#b91c1c","#0f766e"];
@@ -1517,6 +1554,7 @@ function refreshOrphanNote(){
   note.classList.toggle("hidden", !show);
 }
 function rescueOrphan(){
+  if (peekStop()) return;
   var k = findOrphanKey(); if (!k) return;
   var orph = parseStateRaw(readRaw(k));
   if (!orph || !listIsEmpty(state)) { refreshOrphanNote(); return; }
@@ -1629,6 +1667,10 @@ function showScreen(id){
   window.scrollTo(0, 0);
 }
 function showView(id){
+  if (isPeekUser() && PEEK_ALLOWED_VIEWS.indexOf(id) < 0){
+    toast("That part is in the full app for paying customers.");
+    id = "view-people";
+  }
   // Old spoken words never follow you around: leaving an add form
   // (Back, a tab, anywhere) clears its Say it box and note.
   if (id !== "view-gift-form") clearVoiceAdd("gift");
@@ -1848,6 +1890,7 @@ function renderPeople(){
   $("mergeA").innerHTML = opts; $("mergeB").innerHTML = opts; $("mergeKeep").innerHTML = opts;
 }
 function doMergePeople(){
+  if (peekStop()) return;
   var a = $("mergeA").value, b = $("mergeB").value, keep = $("mergeKeep").value;
   var msg = $("mergeMsg"); hideMsg(msg);
   if (!a || !b || a === b){ showMsg(msg, "Pick two different people to merge."); return; }
@@ -1879,6 +1922,7 @@ function doMergePeople(){
 
 /* ---------- person form ---------- */
 function openPersonForm(id){
+  if (peekStop()) return;
   editingPersonId = id || null;
   hideMsg($("pfMsg"));
   var p = id ? personById(id) : null;
@@ -1899,6 +1943,7 @@ function openPersonForm(id){
   showView("view-person-form");
 }
 function savePerson(){
+  if (peekStop()) return;
   var name = $("pfName").value.trim();
   if (!name){ showMsg($("pfMsg"), "Please type the person's name."); return; }
   var cat = segVal($("pfCatSeg"), "data-cat") || "Other";
@@ -1962,9 +2007,9 @@ function renderPerson(){
     var n = daysAwayFrom(d);
     occHtml += '<div class="giftrow" style="display:flex;justify-content:space-between;gap:10px;align-items:center;">' +
       '<div><div class="gt">' + esc(o.label) + '</div><div class="gd">' + esc(fmtDateLong(d)) + '</div></div>' +
-      '<div style="text-align:right;flex:none;"><span class="pill">' + esc(daysLabel(n)) + '</span><br>' +
-      '<button class="iconbtn" data-occ-edit="' + esc(o.id) + '" type="button" style="margin-top:6px;">Edit</button> ' +
-      '<button class="iconbtn" data-occ-del="' + esc(o.id) + '" type="button" style="margin-top:6px;">Delete</button></div></div>';
+      '<div style="text-align:right;flex:none;"><span class="pill">' + esc(daysLabel(n)) + '</span>' +
+        (isPeekUser() ? '' : '<br><button class="iconbtn" data-occ-edit="' + esc(o.id) + '" type="button" style="margin-top:6px;">Edit</button> ' +
+      '<button class="iconbtn" data-occ-del="' + esc(o.id) + '" type="button" style="margin-top:6px;">Delete</button>') + '</div></div>';
   });
   $("pdOccasions").innerHTML = occHtml;
   Array.prototype.forEach.call($("pdOccasions").querySelectorAll("[data-occ-del]"), function(b){
@@ -2009,16 +2054,16 @@ function renderPerson(){
   var wishes = mine.filter(function(g){ return g.status === "thinking"; });
   var bought = mine.filter(function(g){ return g.status !== "thinking"; });
   var whtml = "";
-  if (!wishes.length) whtml = '<p class="muted">No wishes yet — type what they want or need above and tap Add.</p>';
+  if (!wishes.length) whtml = isPeekUser() ? '<p class="muted">No wishes on this sample.</p>' : '<p class="muted">No wishes yet — type what they want or need above and tap Add.</p>';
   wishes.forEach(function(g){ whtml += wishRowHtml(g); });
   $("pdWishes").innerHTML = whtml;
   wireGiftRows($("pdWishes"), p);
   wireQuickWish(p);
   var html = "";
-  if (!mine.length) html = '<p class="muted"><b>No gift ideas yet</b><br>Add an idea now and fill in the details once you buy it.</p>';
+  if (!mine.length) html = isPeekUser() ? '<p class="muted">No gifts on this sample yet.</p>' : '<p class="muted"><b>No gift ideas yet</b><br>Add an idea now and fill in the details once you buy it.</p>';
   else if (!bought.length) html = '<p class="muted">Nothing bought yet — their wishes are in the list above.</p>';
   bought.forEach(function(g){ html += giftRowHtml(g, p); });
-  if (archCount > 0) html += '<p class="muted small">' + archCount + " archived gift" + (archCount === 1 ? " is" : "s are") + " kept in Archived.</p>";
+  if (!isPeekUser() && archCount > 0) html += '<p class="muted small">' + archCount + " archived gift" + (archCount === 1 ? " is" : "s are") + " kept in Archived.</p>";
   $("pdGifts").innerHTML = html;
   wireGiftRows($("pdGifts"), p);
   $("pdArchiveText").textContent = "Archiving hides " + p.name + " from your lists and keeps their gifts. Deleting removes them for good.";
@@ -2029,6 +2074,7 @@ function setKind(k){
   for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].value === k) { sel.selectedIndex = i; return; } }
 }
 function addOccasion(){
+  if (peekStop()) return;
   var p = personById(currentPersonId);
   if (!p) return;
   var label = $("occLabel").value.trim();
@@ -2067,7 +2113,7 @@ function giftRowHtml(g, p){
   html += '<div style="min-width:0;flex:1;"><div class="gt">' + esc(g.name) + '</div>' +
     '<div class="gd">' + esc(g.occasionLabel || "Any occasion") + " · " + esc(money(g.price)) + '</div>' +
     '<div class="gd">Hidden in: ' + esc(g.hidingPlace || "Not hidden yet") + '</div>';
-  if (g.carrier || g.trackingNumber){
+  if (!isPeekUser() && (g.carrier || g.trackingNumber)){
     html += '<div class="gd" style="margin-top:4px;">' + esc(g.carrier || "Carrier") + ' tracking: <b style="color:var(--ink);">' +
       esc(g.trackingNumber || "No number yet") + '</b></div>';
     var url = trackingUrl(g.carrier, g.trackingNumber);
@@ -2076,6 +2122,7 @@ function giftRowHtml(g, p){
   }
   if (g.idea) html += '<div class="gd" style="margin-top:4px;">' + esc(g.idea) + '</div>';
   html += '</div><span class="pill" style="flex:none;">' + esc(STATUS_LABELS[g.status] || g.status) + '</span></div>';
+  if (isPeekUser()) return html + '</div>';
   html += '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
   ["thinking","purchased","wrapped","given"].forEach(function(st){
     if (st !== g.status) html += '<button class="iconbtn" data-mark="' + st + '" data-gift="' + esc(g.id) + '" type="button">Mark ' + STATUS_LABELS[st].toLowerCase() + '</button>';
@@ -2092,6 +2139,7 @@ function wishRowHtml(g){
   if (g.occasionLabel) html += '<div class="gd">' + esc(g.occasionLabel) + '</div>';
   if (g.idea) html += '<div class="gd" style="margin-top:4px;">' + esc(g.idea) + '</div>';
   html += '</div></div>';
+  if (isPeekUser()) return html + '</div>';
   html += '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
   html += '<button class="iconbtn" data-mark="purchased" data-gift="' + esc(g.id) + '" type="button">✔ Bought it</button>' +
           '<button class="iconbtn" data-edit-gift="' + esc(g.id) + '" type="button">Edit</button>' +
@@ -2099,6 +2147,7 @@ function wishRowHtml(g){
   return html;
 }
 function wireQuickWish(p){
+  if (isPeekUser()) return;
   var input = $("pdWishInput"), btn = $("pdWishAddBtn");
   if (!input || !btn) return;
   function add(){
@@ -2119,6 +2168,7 @@ function wireQuickWish(p){
   input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); add(); } });
 }
 function wireGiftRows(container, p){
+  if (isPeekUser()) return;
   Array.prototype.forEach.call(container.querySelectorAll("[data-mark]"), function(b){
     b.addEventListener("click", function(){
       var gid = b.getAttribute("data-gift"), st = b.getAttribute("data-mark");
@@ -2186,6 +2236,7 @@ function fillCarrierSelect(current){
   }).join("");
 }
 function openGiftForm(giftId, personId){
+  if (peekStop()) return;
   editingGiftId = giftId || null;
   hideMsg($("gfMsg"));
   giftReadNote("");
@@ -2239,6 +2290,7 @@ function readFileAsDataUrl(file, cb){
    copy of the gift per person picked on the chips — see M6 in the
    gift-keeper-multi-person build notes. Edit mode is unchanged. */
 function saveGift(){
+  if (peekStop()) return;
   var name = $("gfName").value.trim();
   var pids = editingGiftId ? [] : gfPickedIds();
   var pid = editingGiftId ? $("gfPerson").value : (pids[0] || "");
@@ -2285,6 +2337,7 @@ function saveGift(){
   openPerson(pid);
 }
 function deleteGiftFromForm(){
+  if (peekStop()) return;
   if (!editingGiftId) return;
   var g = giftById(editingGiftId);
   if (!g) return;
@@ -2432,6 +2485,7 @@ function clearVoiceAdd(kind){
   var e = voiceEls(kind); if (e.text) e.text.value = ""; voiceSay(kind, "");
 }
 function applyGiftVoice(){
+  if (peekStop()) return;
   var words = $("gfVoiceText").value.trim();
   if (!words){ voiceSay("gift", "Say or type the gift first — for example: blue sweater for Jacob, hid it in the spare closet."); return; }
   var r = voiceParseGift(words, state.people.filter(function(p){ return !p.archived; }), HOLIDAYS), filled = [], extra = "";
@@ -2453,6 +2507,7 @@ function applyGiftVoice(){
   voiceSay("gift", "🎤 Nothing is saved yet." + (filled.length ? " Filled in: " + filled.join(", ") + "." : " I couldn't pick the details out of those words.") + extra + " Check it all over, fix anything, then tap Save gift yourself.");
 }
 function applyPersonVoice(){
+  if (peekStop()) return;
   var words = $("pfVoiceText").value.trim();
   if (!words){ voiceSay("person", "Say or type the person first — for example: Jane Doe, my neighbor, birthday May 10, likes lavender soap."); return; }
   var r = voiceParsePerson(words), filled = [];
@@ -2467,6 +2522,7 @@ function applyPersonVoice(){
   voiceSay("person", "🎤 Nothing is saved yet." + (filled.length ? " Filled in: " + filled.join(", ") + "." : " I couldn't pick the details out of those words.") + " Check it all over, fix anything, then tap Save person yourself.");
 }
 function startVoice(kind){
+  if (peekStop()) return;
   var e = voiceEls(kind), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (voiceRecognition) return;
   if (!SR){
@@ -2765,6 +2821,7 @@ function fillWishOccasionSelect(personId, current){
   if (current) $("wlOccasion").value = current;
 }
 function openWishList(personId){
+  if (peekStop()) return;
   var folks = state.people.filter(function(p){ return !p.archived; });
   if (!folks.length){
     toast("Add the person first — then their wish list has a home.");
@@ -2947,6 +3004,7 @@ function readWishPhoto(file){
   }).then(finish, finish);
 }
 function saveWishList(){
+  if (peekStop()) return;
   var msg = $("wlMsg"); hideMsg(msg);
   var pid = $("wlPerson").value;
   var p = personById(pid);
@@ -3152,6 +3210,7 @@ function updateOrderSaveLabel(){
   $("odSaveBtn").textContent = "Save " + ready + (ready === 1 ? " gift" : " gifts") + (need ? " — " + need + " still needs a person" : "");
 }
 function openOrderRead(personId){
+  if (peekStop()) return;
   var folks = state.people.filter(function(p){ return !p.archived; });
   if (!folks.length){
     toast("Add the person first — then their gifts have a home.");
@@ -3277,6 +3336,7 @@ function readOrderPhoto(file){
   }).then(finish, finish);
 }
 function saveOrderRead(){
+  if (peekStop()) return;
   var msg = $("odMsg"); hideMsg(msg);
   var store = $("odStore").value.trim();
   var carrier = $("odCarrier").value;
@@ -3681,6 +3741,7 @@ function renderImportReview(){
   });
 }
 function saveImport(){
+  if (peekStop()) return;
   var chosen = importEvents.filter(function(e){ return e.checked; });
   if (!chosen.length){ showMsg($("impMsg"), "Tick at least one date to save."); return; }
   var added = 0;
@@ -3717,6 +3778,7 @@ function saveImport(){
 
 /* ---------- feedback (exactly the live flow) ---------- */
 async function sendFeedback(){
+  if (peekStop()) return;
   var message = $("fbMessage").value.trim();
   var sender = $("fbEmail").value.trim();
   var msg = $("fbMsg"); hideMsg(msg);
@@ -3945,6 +4007,7 @@ function renderSettings(){
 
 /* ---------- backup (ported from the live admin chunk) ---------- */
 function exportBackup(){
+  if (peekStop()) return;
   var blob = new Blob([JSON.stringify(Object.assign({version: 1}, stripPin(state)), null, 2)], {type: "application/json"});
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
@@ -3954,6 +4017,7 @@ function exportBackup(){
   URL.revokeObjectURL(url);
 }
 function importBackup(file){
+  if (peekStop()) return;
   if (!file) return;
   var r = new FileReader();
   r.onload = function(){
@@ -4143,7 +4207,7 @@ async function enterApp(){
   $("setEmail").textContent = user && user.email ? user.email : "—";
   $("adminNavBtn").classList.toggle("hidden", !isOwner());
   await syncOnSignIn();
-  if (isPeekUser()) enterPeek();
+  if (isPeekUser()) enterPeek(); else applyPeekLimits();
   if (maybeLock()) return;
   showScreen("appScreen");
   showView("view-people");
