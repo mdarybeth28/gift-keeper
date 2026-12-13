@@ -1628,6 +1628,10 @@ function showScreen(id){
   window.scrollTo(0, 0);
 }
 function showView(id){
+  // Old spoken words never follow you around: leaving an add form
+  // (Back, a tab, anywhere) clears its Say it box and note.
+  if (id !== "view-gift-form") clearVoiceAdd("gift");
+  if (id !== "view-person-form") clearVoiceAdd("person");
   VIEWS.forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
   if (id !== "view-privacy" && id !== "view-terms") lastListView = id;
   window.scrollTo(0, 0);
@@ -1890,7 +1894,7 @@ function openPersonForm(id){
   $("pfHobbies").value = p ? (p.hobbies || "") : "";
   $("pfNotes").value = p ? (p.notes || "") : "";
   $("pfVoiceWrap").classList.toggle("hidden", !!p);
-  $("pfVoiceText").value = ""; voiceSay("person", "");
+  clearVoiceAdd("person");
   showView("view-person-form");
 }
 function savePerson(){
@@ -2213,7 +2217,7 @@ function openGiftForm(giftId, personId){
   $("gfTracking").value = g ? (g.trackingNumber || "") : "";
   $("giftDeleteWrap").classList.toggle("hidden", !g);
   $("gfVoiceWrap").classList.toggle("hidden", !!g);
-  $("gfVoiceText").value = ""; voiceSay("gift", "");
+  clearVoiceAdd("gift");
   showView("view-gift-form");
 }
 function refreshGiftPhotoPreviews(){
@@ -2416,6 +2420,16 @@ function voiceSay(kind, text){ var e = voiceEls(kind); e.note.textContent = text
 function voiceResetButtons(){
   ["gift","person"].forEach(function(k){ var e = voiceEls(k); if (e.btn) e.btn.textContent = "🎤 Say it"; if (e.cancel) e.cancel.classList.add("hidden"); });
 }
+function clearVoiceAdd(kind){
+  // Drop any live recognition FIRST, so a late result or onend from
+  // the mic can never put the old words back after the clear.
+  if (voiceRecognition && voiceKind === kind){
+    var rec = voiceRecognition; voiceRecognition = null; voiceCancelled = false; voiceBefore = "";
+    try { rec.abort(); } catch(e){}
+    voiceResetButtons();
+  }
+  var e = voiceEls(kind); if (e.text) e.text.value = ""; voiceSay(kind, "");
+}
 function applyGiftVoice(){
   var words = $("gfVoiceText").value.trim();
   if (!words){ voiceSay("gift", "Say or type the gift first — for example: blue sweater for Jacob, hid it in the spare closet."); return; }
@@ -2458,23 +2472,25 @@ function startVoice(kind){
     voiceSay(kind, "The Say it button doesn't work in this browser or app. Tap the box above and use your keyboard's microphone, or type it — then tap Fill the form.");
     e.text.focus(); return;
   }
-  voiceKind = kind; voiceCancelled = false; voiceBefore = e.text.value;
+  voiceKind = kind; voiceCancelled = false; voiceBefore = e.text.value; e.text.value = "";
   var rec = new SR(); voiceRecognition = rec;
   rec.lang = "en-US"; rec.continuous = false; rec.interimResults = true;
   e.btn.textContent = "🎤 Listening… tap Cancel to stop"; e.cancel.classList.remove("hidden");
   voiceSay(kind, "Listening now — only because you tapped Say it. Speak, then pause.");
   rec.onresult = function(ev){
+    if (voiceRecognition !== rec) return;
     var words = "";
     for (var i = 0; i < ev.results.length; i++) words += ev.results[i][0].transcript;
     e.text.value = voiceTrim(words);
   };
   rec.onerror = function(ev){
-    if (voiceCancelled) return;
+    if (voiceRecognition !== rec || voiceCancelled) return;
     voiceSay(kind, ev.error === "not-allowed" || ev.error === "service-not-allowed"
       ? "The microphone wasn't allowed here. Tap the box above and use your keyboard's microphone, or type it — then tap Fill the form."
       : "That didn't come through. Try Say it again, or tap the box above and use your keyboard's microphone or type it.");
   };
   rec.onend = function(){
+    if (voiceRecognition !== rec) return;
     var wasCancelled = voiceCancelled; voiceRecognition = null; voiceResetButtons();
     if (wasCancelled){ e.text.value = voiceBefore; voiceSay(kind, "Cancelled — nothing was filled in and nothing was saved."); return; }
     if (e.text.value.trim() && e.text.value !== voiceBefore) (kind === "gift" ? applyGiftVoice : applyPersonVoice)();
