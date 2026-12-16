@@ -2082,17 +2082,67 @@ function syncMarkDirty(){
   syncSeq += 1;
   if (syncMeta){ syncMeta.dirty = true; syncSaveMeta(); }
 }
-/* Byte for byte, under a timestamped key, and read back to prove
-   it landed: a copy that is about to stop being the working
-   copy is never thrown away on a write that quietly failed. */
-function syncBackupLocalCopy(raw){
+/* Byte for byte first, under a timestamped key, and read back to
+   prove it landed. A photo-heavy phone copy may be too big for
+   localStorage to hold twice, though, and that must never lock
+   somebody out of a list the account already has safely in the
+   cloud. So if the full copy will not fit, back up every word of
+   it with the embedded photo data left out (the cloud list keeps
+   its own photos; what this backup is for is any people, gifts
+   or edits that existed only on this device). If even that will
+   not fit beside the huge working copy, shrink the working copy
+   to that same words-only version first, which frees the room,
+   then back it up. Only when a cloud list is already in hand and
+   no backup of any kind can be written does sign-in go ahead
+   without one: the cloud is the list, and a permanent lockout
+   protects nobody. With no cloud list, a failed backup still
+   stops things and leaves the copy exactly as it was. */
+function syncWordsOnlyRaw(raw){
+  var stripped = false;
+  function walk(v){
+    if (typeof v === "string" && v.slice(0, 5) === "data:"){ stripped = true; return null; }
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object"){
+      var out = {};
+      Object.keys(v).forEach(function(key){ out[key] = walk(v[key]); });
+      return out;
+    }
+    return v;
+  }
+  try {
+    var o = walk(JSON.parse(raw));
+    if (!stripped || !o || typeof o !== "object") return null;
+    o.preSyncBackupPhotosOmitted = true;
+    return JSON.stringify(o);
+  } catch (e){ return null; }
+}
+function syncBackupLocalCopy(raw, cloudInHand){
   if (raw == null) return true;
   var k = acctKey(); if (!k) return false;
   var base = k + ":pre-sync-backup-" + new Date().toISOString().replace(/[:.]/g, "-");
   var key = base, n = 2;
   while (readRaw(key) != null){ key = base + "-" + n; n += 1; }
   writeRaw(key, raw);
-  return readRaw(key) === raw;
+  if (readRaw(key) === raw) return true;
+  var words = syncWordsOnlyRaw(raw);
+  if (words){
+    writeRaw(key, words);
+    if (readRaw(key) === words) return true;
+    /* No room beside the photo-heavy copy: the words-only version
+       replaces it (smaller, so it fits), freeing room for its
+       own backup. The cloud list is about to become the working
+       copy either way. */
+    writeRaw(k, words);
+    if (readRaw(k) === words){
+      writeRaw(key, words);
+      if (readRaw(key) === words) return true;
+    }
+  }
+  if (cloudInHand){
+    console.error("No room on this device for a pre-sync backup; the account list was read safely, so sign-in went ahead with it");
+    return true;
+  }
+  return false;
 }
 function syncWipeAccountLocal(){
   var k = acctKey(); if (!k) return;
@@ -2106,10 +2156,20 @@ function syncWipeAccountLocal(){
   } catch (e){}
 }
 async function syncFetchCloud(){
-  try {
-    var res = await sb.from("gift_lists").select("data, updated_at").eq("user_id", user.id).maybeSingle();
-    return syncPullOutcome(res);
-  } catch (e){ return {kind: "error", error: e}; }
+  /* One quiet retry: a single dropped connection should not put
+     somebody on the couldn't-read screen. A real error (offline,
+     refused, unreadable shape) comes back the same twice and is
+     still reported honestly, never treated as an empty list. */
+  var outcome = null;
+  for (var attempt = 0; attempt < 2; attempt++){
+    try {
+      var res = await sb.from("gift_lists").select("data, updated_at").eq("user_id", user.id).maybeSingle();
+      outcome = syncPullOutcome(res);
+    } catch (e){ outcome = {kind: "error", error: e}; }
+    if (outcome.kind !== "error") return outcome;
+    if (attempt === 0) await new Promise(function(r){ setTimeout(r, 600); });
+  }
+  return outcome;
 }
 async function syncFetchVersion(){
   try {
@@ -4835,7 +4895,7 @@ async function syncOnSignIn(){
     /* A copy that will not even parse is backed up, then treated
        as no copy: it never becomes the list, and it never blocks
        the account's real one. */
-    if (!syncBackupLocalCopy(raw)) return false;
+    if (!syncBackupLocalCopy(raw, !!cloudNorm)) return false;
     hasLocal = false;
   }
   if (meta && !hadAcctCopy && cloudNorm){
@@ -4853,7 +4913,7 @@ async function syncOnSignIn(){
     cloudUpdatedAt: pull.kind === "row" ? pull.updatedAt : null,
     emptyState: syncPurge(normState(null))
   });
-  if (result.needsBackup && !syncBackupLocalCopy(raw)){
+  if (result.needsBackup && !syncBackupLocalCopy(raw, !!cloudNorm)){
     console.error("Couldn't back up this device's copy, so it was left exactly as it was");
     return false;
   }
