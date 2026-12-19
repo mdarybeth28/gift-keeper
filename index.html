@@ -1,6 +1,19 @@
 <!-- Gift Keeper — Update #2 (mint heart-tag icons) + photo attach on the
      💬 Send feedback door (📷 Add a photo, optional; the photo rides to
-     Mary only when the sender taps Send with one attached). -->
+     Mary only when the sender taps Send with one attached).
+     + Birth year on birthdays: an optional "year born" box on the add-person
+     form and on the occasion form; a birthday saved with a year shows the
+     age they turn ("April 21 · turns 13") on the person page, the People
+     list and Upcoming. No year saved = everything looks exactly as before.
+     + Merge fix: merging two people asks on the page now (tap the button
+     again to confirm) instead of the browser's confirm() box, which never
+     appears in some browser and app windows and made the button look dead.
+     + Free plan: a signed-in email that is not on the approved (paid)
+     list comes into the app on a free plan instead of stopping at the
+     gate — up to 5 people, and the photo readers (they run on Mary's
+     reader allowance) stay in the full app. Paid and owner logins are
+     unchanged, and a list that already has more than 5 people keeps
+     every person and gift; the limit only stops adding a new person. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -354,6 +367,10 @@ var SEASONS = [
     👀 <strong>Just a peek at a sample list.</strong> The full app is for paying customers. Want a real look around? Email <a href="mailto:affiliatefindstools@gmail.com">affiliatefindstools@gmail.com</a> and Mary can send you a login.
     <button class="btn" id="peekMakeOwn" type="button" style="display:inline-block;width:auto;margin-left:8px;">Make your own list</button>
   </div>
+  <div id="freeBanner" class="hidden" style="background:var(--green-soft);border:2px solid var(--green);border-radius:12px;padding:12px 16px;margin:14px auto 0;max-width:860px;font-size:16px;">
+    🎁 <strong>You're on the free plan.</strong> It covers up to 5 people, and the photo readers are in the full app. Get Gift Keeper to add more people and unlock everything.
+    <a class="btn" href="https://buy.stripe.com/14A9AT2O26mPfSd8030ZW04" style="display:inline-block;width:auto;margin-left:8px;">Get Gift Keeper — $15.99 a year</a>
+  </div>
   <div style="max-width:860px;margin:10px auto 0;font-size:13px;color:#666;">Mary Beth Finds · PO Box 921, Huntingdon, TN 38344</div>
 
   <div class="wrap">
@@ -408,6 +425,8 @@ var SEASONS = [
         <input id="pfRel" type="text" placeholder="Mom, neighbor, friend">
         <label for="pfBirthday">Birthday (optional)</label>
         <input id="pfBirthday" type="date">
+        <label for="pfBirthYear">Year they were born (optional)</label>
+        <input id="pfBirthYear" type="number" inputmode="numeric" min="1900" placeholder="For example: 1980" style="max-width:170px;">
         <label>Group</label>
         <div class="seg" id="pfCatSeg"></div>
         <label for="pfSizes">Sizes (optional)</label>
@@ -458,6 +477,9 @@ var SEASONS = [
         </select>
         <label for="occDate">Date</label>
         <input id="occDate" type="date">
+        <label for="occYear">Birth year (optional)</label>
+        <input id="occYear" type="number" inputmode="numeric" min="1900" placeholder="For example: 1980" style="max-width:170px;">
+        <p class="small muted" style="margin-top:4px;">For a birthday, Gift Keeper shows the age they turn.</p>
         <div id="occMsg" class="msg"></div>
         <p style="margin-top:10px;"><button class="btn secondary" id="occAddBtn" type="button">Save occasion</button></p>
         </div>
@@ -1224,6 +1246,19 @@ function daysLabel(n){
 function fmtDateLong(date){
   return date.toLocaleDateString("en-US", {month:"long", day:"numeric"});
 }
+/* Birth year (optional, birthdays only). parseBirthYear returns a sane
+   4-digit year or null; turnsText words the age they reach on the
+   birthday that falls in the given date's year, "" when no usable year. */
+function parseBirthYear(v){
+  var y = parseInt(String(v == null ? "" : v).trim(), 10);
+  return (y >= 1900 && y <= new Date().getFullYear()) ? y : null;
+}
+function turnsText(year, date){
+  var y = parseBirthYear(year);
+  if (!y || !date) return "";
+  var n = date.getFullYear() - y;
+  return n >= 1 ? "turns " + n : "";
+}
 function todayISO(){
   var e = new Date();
   return e.getFullYear() + "-" + String(e.getMonth() + 1).padStart(2, "0") + "-" + String(e.getDate()).padStart(2, "0");
@@ -1233,7 +1268,7 @@ function upcomingList(st){
     return p.occasions.map(function(o){
       var d = nextOccurrence(o.month, o.day);
       return {key: p.id + "-" + o.id, personId: p.id, personName: p.name, personColor: p.color,
-              label: o.label, kind: o.kind, date: d, daysAway: daysAwayFrom(d),
+              label: o.label, kind: o.kind, year: o.year, date: d, daysAway: daysAwayFrom(d),
               remind: o.remind !== false};
     });
   }).sort(function(a, b){ return a.daysAway - b.daysAway; });
@@ -1262,6 +1297,8 @@ function normPerson(e){
                   month: Number(o.month) || 1, day: Number(o.day) || 1};
       if (typeof o.title === "string" && o.title) base.title = o.title;
       if (typeof o.remind === "boolean") base.remind = o.remind;
+      var byr = parseBirthYear(o.year);
+      if (byr) base.year = byr;
       return base;
     }),
     sizes: Zs(t.sizes), favorites: Zs(t.favorites), hobbies: Zs(t.hobbies), notes: Zs(t.notes),
@@ -2349,6 +2386,30 @@ function giftById(id){
 }
 function isOwner(){ return !!user && !!user.email && user.email.toLowerCase() === OWNER_EMAIL; }
 
+/* ---------- free plan (2026-12-19, Mary's call) ----------
+   Paid means the signed-in email is on the approved list — the
+   same current_email_is_approved RPC the gate has always used
+   (paying through Stripe puts the email on that list by itself).
+   paidAccess is set ONLY from that RPC's answer, inside
+   checkApproved; it is never read from anything stored on the
+   device, so there is no local switch to flip. The owner always
+   counts as paid. Everyone else is on the free plan: up to
+   FREE_PEOPLE_LIMIT people on their list, and the photo readers
+   stay in the full app (the read-gift Edge Function runs on
+   Mary's reader allowance — each read costs her). A list that
+   already has more people keeps every person and gift; the
+   limit only stops ADDING a new person past the limit. */
+var FREE_PEOPLE_LIMIT = 5;
+var paidAccess = false;
+function isPaid(){ return isOwner() || paidAccess; }
+function peopleLimitReached(){
+  return !!state && !!state.people && state.people.length >= FREE_PEOPLE_LIMIT;
+}
+function applyFreeBanner(){
+  var b = $("freeBanner");
+  if (b) b.classList.toggle("hidden", !user || isPeekUser() || isPaid());
+}
+
 /* ---------- navigation ---------- */
 var VIEWS = ["view-people","view-person","view-person-form","view-gift-form","view-wishlist","view-order","view-upcoming",
              "view-notifications","view-budget","view-archived","view-import","view-feedback",
@@ -2560,8 +2621,9 @@ function renderPeople(){
     var toGive = gifts.filter(function(g){ return g.status !== "given"; }).length;
     var occ = p.occasions.map(function(o){
       var d = nextOccurrence(o.month, o.day);
-      return {label: o.label, date: d, days: daysAwayFrom(d)};
+      return {label: o.label, date: d, days: daysAwayFrom(d), kind: o.kind, year: o.year};
     }).sort(function(a, b){ return a.days - b.days; })[0];
+    var occTurns = occ && occ.kind === "birthday" ? turnsText(occ.year, occ.date) : "";
     var div = document.createElement("div");
     div.className = "personcard";
     var giftsLine = gifts.length === 0 ? "None yet" :
@@ -2572,7 +2634,7 @@ function renderPeople(){
       '<div style="min-width:0;"><div class="pname">' + esc(p.name) + '</div>' +
       '<div class="pmeta">' + esc(p.relationship) + '</div>' +
       '<div style="margin-top:6px;"><span class="muted">Next: </span>' +
-        (occ ? esc(occ.label) + " · " + esc(fmtDateLong(occ.date)) : "No dates saved") + '</div>' +
+        (occ ? esc(occ.label) + " · " + esc(fmtDateLong(occ.date) + (occTurns ? " · " + occTurns : "")) : "No dates saved") + '</div>' +
       '<div><span class="muted">Gifts: </span>' + esc(giftsLine) + '</div></div>';
     div.addEventListener("click", function(){ openPerson(p.id); });
     list.appendChild(div);
@@ -2583,22 +2645,46 @@ function renderPeople(){
   }).join("");
   $("mergeA").innerHTML = opts; $("mergeB").innerHTML = opts; $("mergeKeep").innerHTML = opts;
 }
+/* Merge used to ask with the browser's own confirm() box. In the
+   browser views and app windows where that box can't appear,
+   confirm() comes back "no" without ever showing anything, so the
+   button looked completely dead — no box, no message, no merge
+   (Mary, 2026-12-19: "merge is not clicking for me"). The asking is
+   done on the page now: the first tap spells out what will happen
+   and arms the button; a second tap on the same picks does it.
+   Changing any pick disarms it again. */
+var mergeArmKey = "";
+function mergeDisarm(){
+  mergeArmKey = "";
+  var btn = $("mergeBtn");
+  if (btn) btn.textContent = "Merge them";
+}
 function doMergePeople(){
   if (peekStop()) return;
   var a = $("mergeA").value, b = $("mergeB").value, keep = $("mergeKeep").value;
   var msg = $("mergeMsg"); hideMsg(msg);
-  if (!a || !b || a === b){ showMsg(msg, "Pick two different people to merge."); return; }
-  if (!keep || (keep !== a && keep !== b)){ showMsg(msg, "Pick which name to keep."); return; }
+  if (!a || !b || a === b){ mergeDisarm(); showMsg(msg, "Pick two different people to merge."); return; }
+  if (!keep || (keep !== a && keep !== b)){ mergeDisarm(); showMsg(msg, "Pick which name to keep."); return; }
   var drop = keep === a ? b : a;
   var keepP = personById(keep), dropP = personById(drop);
-  if (!keepP || !dropP) return;
-  if (!window.confirm(dropP.name + " will be merged into " + keepP.name + " and deleted. This can't be undone.")) return;
+  if (!keepP || !dropP){ mergeDisarm(); showMsg(msg, "One of those people isn't on your list anymore. Pick again."); return; }
+  var armKey = a + "|" + b + "|" + keep;
+  if (mergeArmKey !== armKey){
+    mergeArmKey = armKey;
+    $("mergeBtn").textContent = "Tap again to merge them";
+    showMsg(msg, dropP.name + " will be merged into " + keepP.name + " and deleted. This can't be undone. Tap the button again if you're sure.");
+    return;
+  }
+  mergeDisarm();
   update(function(s){
     var people = s.people.filter(function(p){ return p.id !== drop; }).map(function(p){
       if (p.id !== keep) return p;
       var occ = p.occasions.slice();
       dropP.occasions.forEach(function(o){
-        if (!occ.some(function(x){ return x.month === o.month && x.day === o.day && x.kind === o.kind; })) occ.push(o);
+        var match = null;
+        occ.forEach(function(x){ if (x.month === o.month && x.day === o.day && x.kind === o.kind) match = x; });
+        if (!match) occ.push(o);
+        else if (!match.year && o.year) match.year = o.year;
       });
       var join = function(x, y){ return [String(x || "").trim(), String(y || "").trim()].filter(Boolean).join(" · "); };
       return Object.assign({}, p, {occasions: occ, sizes: join(p.sizes, dropP.sizes),
@@ -2626,6 +2712,9 @@ function openPersonForm(id){
   $("pfBirthday").value = "";
   $("pfBirthday").style.display = p ? "none" : "";
   document.querySelector('label[for="pfBirthday"]').style.display = p ? "none" : "";
+  $("pfBirthYear").value = "";
+  $("pfBirthYear").style.display = p ? "none" : "";
+  document.querySelector('label[for="pfBirthYear"]').style.display = p ? "none" : "";
   buildSeg($("pfCatSeg"), "data-cat", CATEGORIES.map(function(c){ return {value: c, label: c}; }), p ? p.category : "Other");
   wireSeg($("pfCatSeg"), "data-cat");
   $("pfSizes").value = p ? (p.sizes || "") : "";
@@ -2655,12 +2744,19 @@ function savePerson(){
     openPerson(pid);
     return;
   }
+  if (!isPaid() && peopleLimitReached()){
+    showMsg($("pfMsg"), "The free plan covers up to 5 people. Get Gift Keeper to add more — the button is in the note at the top of the page.");
+    return;
+  }
   var id = "p-" + Date.now();
   var bday = $("pfBirthday").value;
   var parts = bday ? bday.split("-").map(Number) : null;
   var occasions = [];
   if (parts && parts.length === 3){
-    occasions = [{id: "o-" + Date.now(), kind: "birthday", label: "Birthday", month: parts[1] || 1, day: parts[2] || 1}];
+    var bOcc = {id: "o-" + Date.now(), kind: "birthday", label: "Birthday", month: parts[1] || 1, day: parts[2] || 1};
+    var bYear = parseBirthYear($("pfBirthYear").value);
+    if (bYear) bOcc.year = bYear;
+    occasions = [bOcc];
   }
   var idx = state.people.length;
   update(function(s){
@@ -2699,8 +2795,9 @@ function renderPerson(){
   p.occasions.forEach(function(o){
     var d = nextOccurrence(o.month, o.day);
     var n = daysAwayFrom(d);
+    var tt = o.kind === "birthday" ? turnsText(o.year, d) : "";
     occHtml += '<div class="giftrow" style="display:flex;justify-content:space-between;gap:10px;align-items:center;">' +
-      '<div><div class="gt">' + esc(o.label) + '</div><div class="gd">' + esc(fmtDateLong(d)) + '</div></div>' +
+      '<div><div class="gt">' + esc(o.label) + '</div><div class="gd">' + esc(fmtDateLong(d) + (tt ? " · " + tt : "")) + '</div></div>' +
       '<div style="text-align:right;flex:none;"><span class="pill">' + esc(daysLabel(n)) + '</span>' +
         (isPeekUser() ? '' : '<br><button class="iconbtn" data-occ-edit="' + esc(o.id) + '" type="button" style="margin-top:6px;">Edit</button> ' +
       '<button class="iconbtn" data-occ-del="' + esc(o.id) + '" type="button" style="margin-top:6px;">Delete</button>') + '</div></div>';
@@ -2725,6 +2822,7 @@ function renderPerson(){
       $("occLabel").value = o.label;
       setKind(o.kind);
       $("occDate").value = new Date().getFullYear() + "-" + String(o.month).padStart(2, "0") + "-" + String(o.day).padStart(2, "0");
+      $("occYear").value = o.year || "";
       $("occAddBtn").textContent = "Save occasion";
       $("occAddBtn").setAttribute("data-editing", o.id);
       $("occLabel").scrollIntoView({behavior: "smooth", block: "center"});
@@ -2777,6 +2875,7 @@ function addOccasion(){
   if (!label || !dateStr){ showMsg(msg, "Add a name and a date for this occasion."); return; }
   var parts = dateStr.split("-").map(Number);
   var month = parts[1] || 1, day = parts[2] || 1;
+  var byear = parseBirthYear($("occYear").value);
   var hol = null;
   HOLIDAYS.forEach(function(h){ if (h.label === label) hol = h; });
   var kind = hol ? "holiday" : ($("occKind").value || "custom");
@@ -2787,15 +2886,20 @@ function addOccasion(){
       var occ;
       if (editing){
         occ = x.occasions.map(function(o){
-          return o.id === editing ? Object.assign({}, o, {label: label, kind: kind, month: month, day: day}) : o;
+          if (o.id !== editing) return o;
+          var no = Object.assign({}, o, {label: label, kind: kind, month: month, day: day});
+          if (kind === "birthday" && byear) no.year = byear; else delete no.year;
+          return no;
         });
       } else {
-        occ = x.occasions.concat([{id: "o-" + Date.now(), kind: kind, label: label, month: month, day: day}]);
+        var nOcc = {id: "o-" + Date.now(), kind: kind, label: label, month: month, day: day};
+        if (kind === "birthday" && byear) nOcc.year = byear;
+        occ = x.occasions.concat([nOcc]);
       }
       return Object.assign({}, x, {occasions: occ});
     })});
   }, true);
-  $("occLabel").value = ""; $("occDate").value = ""; $("occHoliday").selectedIndex = 0;
+  $("occLabel").value = ""; $("occDate").value = ""; $("occYear").value = ""; $("occHoliday").selectedIndex = 0;
   $("occAddBtn").textContent = "Save occasion";
   $("occAddBtn").removeAttribute("data-editing");
   toast("Occasion added.");
@@ -3207,7 +3311,7 @@ function applyPersonVoice(){
   var r = voiceParsePerson(words), filled = [];
   if (r.name){ $("pfName").value = r.name; filled.push("their name"); }
   if (r.relationship){ $("pfRel").value = r.relationship; filled.push("who they are to you"); }
-  if (r.birthday){ $("pfBirthday").value = r.birthday; filled.push("their birthday" + (r.birthdayYearGiven ? "" : " (Gift Keeper only keeps the month and day)")); }
+  if (r.birthday){ $("pfBirthday").value = r.birthday; if (r.birthdayYearGiven) $("pfBirthYear").value = r.birthday.split("-")[0]; filled.push("their birthday" + (r.birthdayYearGiven ? "" : " (Gift Keeper only keeps the month and day)")); }
   if (r.category) setSeg($("pfCatSeg"), "data-cat", r.category);
   if (r.sizes){ $("pfSizes").value = r.sizes; filled.push("sizes"); }
   if (r.favorites){ $("pfFavorites").value = r.favorites; filled.push("favorite things"); }
@@ -3418,6 +3522,7 @@ function giftBlobToDataUrl(blob){
 }
 function readGiftPhoto(file){
   if (isPeekUser()){ toast("The photo reader lives on real accounts — this sample is for looking around."); return; }
+  if (!isPaid()){ toast("The photo readers live in the full app — the free plan doesn't include them."); return; }
   if (!file || giftReadBusy) return;
   lastGiftReadDataUrl = "";
   giftReadBusy = true;
@@ -3637,6 +3742,7 @@ function applyWishRead(rd, durl){
 }
 function readWishPhoto(file){
   if (isPeekUser()){ toast("The photo reader lives on real accounts — this sample is for looking around."); return; }
+  if (!isPaid()){ toast("The photo readers live in the full app — the free plan doesn't include them."); return; }
   if (!file || wishBusy) return;
   wishBusy = true;
   var btn = $("wlPickBtn"), oldLabel = btn ? btn.textContent : "";
@@ -3971,6 +4077,7 @@ function applyOrderRead(rd, durl){
 }
 function readOrderPhoto(file){
   if (isPeekUser()){ toast("The photo reader lives on real accounts — this sample is for looking around."); return; }
+  if (!isPaid()){ toast("The photo readers live in the full app — the free plan doesn't include them."); return; }
   if (!file || odBusy) return;
   odBusy = true;
   var btn = $("odPickBtn"), oldLabel = btn ? btn.textContent : "";
@@ -4124,10 +4231,11 @@ function renderUpcoming(){
     html = "<h2>" + (upcomingShowAll ? "All occasions this year" : state.reminderDays + "-day reminder window") + "</h2>";
     show.forEach(function(u){
       var mon = u.date.toLocaleDateString("en-US", {month: "short"});
+      var utt = u.kind === "birthday" ? turnsText(u.year, u.date) : "";
       html += '<div class="rowline" data-up-person="' + esc(u.personId) + '">' +
         '<div class="datebadge"><div class="m">' + esc(mon) + '</div><div class="d">' + u.date.getDate() + '</div></div>' +
         '<div style="flex:1;min-width:0;"><div class="pname" style="font-size:1.1rem;">' + esc(u.personName) + '</div>' +
-        '<div class="pmeta">' + esc(u.label) + " · " + esc(fmtDateLong(u.date)) + '</div></div>' +
+        '<div class="pmeta">' + esc(u.label) + " · " + esc(fmtDateLong(u.date) + (utt ? " · " + utt : "")) + '</div></div>' +
         '<span class="pill ' + (u.daysAway <= 14 ? "" : "") + '">' + esc(daysLabel(u.daysAway)) + '</span></div>';
     });
   }
@@ -4439,6 +4547,7 @@ function saveImport(){
   var chosen = importEvents.filter(function(e){ return e.checked; });
   if (!chosen.length){ showMsg($("impMsg"), "Tick at least one date to save."); return; }
   var added = 0;
+  var skippedPeople = 0;
   update(function(s){
     var next = repairState(normState(JSON.parse(JSON.stringify(s))));
     var people = next.people;
@@ -4449,6 +4558,10 @@ function saveImport(){
       var kind = KIND_TESTS.reduce(function(acc, k){ return k.test.test(ev.title) ? k.kind : acc; }, "custom");
       var person = findImportPerson(people, personName);
       if (!person){
+        /* Free plan: the import only ever adds, so the same
+           people limit applies — dates for people already on the
+           list still save; a new person past the limit doesn't. */
+        if (!isPaid() && people.length >= FREE_PEOPLE_LIMIT){ skippedPeople += 1; return; }
         person = {id: newId("p-import"), name: personName, relationship: "From calendar", category: "Other",
                   color: PALETTE[people.length % PALETTE.length] || "#0f766e", occasions: [],
                   sizes: "", favorites: "", hobbies: "", notes: "From your calendar dates", archived: false};
@@ -4466,7 +4579,9 @@ function saveImport(){
   importEvents = [];
   renderImportReview();
   $("impFile").value = "";
-  showMsg($("impMsg"), added ? "Saved " + added + " date" + (added === 1 ? "" : "s") + " to your list." : "Those dates were already on your list — nothing new to add.", true);
+  var impText = added ? "Saved " + added + " date" + (added === 1 ? "" : "s") + " to your list." : "Those dates were already on your list — nothing new to add.";
+  if (skippedPeople) impText += " " + skippedPeople + (skippedPeople === 1 ? " date wasn't" : " dates weren't") + " added — the free plan covers up to 5 people and your list is full. Get Gift Keeper to add more.";
+  showMsg($("impMsg"), impText, true);
   toast("Calendar dates saved.");
 }
 
@@ -4952,6 +5067,7 @@ async function enterApp(){
     return;
   }
   if (isPeekUser()) enterPeek(); else applyPeekLimits();
+  applyFreeBanner();
   if (maybeLock()) return;
   showScreen("appScreen");
   showView("view-people");
@@ -4961,16 +5077,29 @@ async function enterApp(){
 async function checkApproved(){
   try {
     var r = await sb.rpc("current_email_is_approved");
-    return r && r.data === true && !r.error;
-  } catch (e){ return false; }
+    paidAccess = !!(r && r.data === true && !r.error);
+    return paidAccess;
+  } catch (e){ paidAccess = false; return false; }
 }
 async function gateAndEnter(){
   showScreen("gateScreen");
   $("gateBuyBtn").classList.remove("hidden");
   $("gateText").textContent = "Checking your access…";
   var approved = await checkApproved();
-  if (!approved){
-    $("gateText").textContent = "This email isn't on the approved list yet. Just paid? Give it a minute, then sign out and sign back in with the email you paid with. Haven't paid yet? Gift Keeper is $15.99 a year — tap Get Gift Keeper below, check out with this same email, and paying lets you in by itself.";
+  var recovery = new URLSearchParams(window.location.search).get("type") === "recovery" ||
+                 (window.location.hash || "").indexOf("type=recovery") >= 0;
+  if (!approved && !isOwner()){
+    /* Free plan (2026-12-19): an email that isn't on the approved
+       list comes into the app on the free plan now instead of
+       stopping at this gate — up to 5 people, and the photo
+       readers stay in the full app (see isPaid). A password-reset
+       link still lands on the set-password screen first. */
+    if (recovery){
+      $("setPwIntro").textContent = "Set a password for " + user.email + " and use it to sign in from now on.";
+      showScreen("setPwScreen");
+      return;
+    }
+    await enterApp();
     return;
   }
   var needsPw = false;
@@ -4980,8 +5109,6 @@ async function gateAndEnter(){
     var hp = await sb.rpc("current_email_has_password");
     needsPw = (!hp || hp.data !== true) && hasApprovedReq;
   } catch (e){ needsPw = false; }
-  var recovery = new URLSearchParams(window.location.search).get("type") === "recovery" ||
-                 (window.location.hash || "").indexOf("type=recovery") >= 0;
   if (needsPw || recovery){
     $("setPwIntro").textContent = "You're approved. Set a password for " + user.email + " and use it to sign in from now on.";
     showScreen("setPwScreen");
@@ -5061,7 +5188,7 @@ async function saveChosenPassword(){
 }
 function signOut(){
   sb.auth.signOut().then(function(){
-    user = null; cloudReady = false; syncMeta = null; lockArmedThisLoad = false;
+    user = null; cloudReady = false; syncMeta = null; lockArmedThisLoad = false; paidAccess = false;
     setSaveStatus("hide");
     showScreen("frontScreen");
   });
@@ -5200,6 +5327,9 @@ function init(){
   $("pfVoiceFillBtn").addEventListener("click", applyPersonVoice);
   $("pfVoiceCancelBtn").addEventListener("click", cancelVoice);
   $("mergeBtn").addEventListener("click", doMergePeople);
+  ["mergeA", "mergeB", "mergeKeep"].forEach(function(id){
+    $(id).addEventListener("change", mergeDisarm);
+  });
   // person detail
   $("pdEditBtn").addEventListener("click", function(){ openPersonForm(currentPersonId); });
   $("pdAddGiftBtn").addEventListener("click", function(){ openGiftForm(null, currentPersonId); });
@@ -5211,6 +5341,7 @@ function init(){
       $("occLabel").value = h.label;
       setKind("holiday");
       $("occDate").value = new Date().getFullYear() + "-" + String(h.month).padStart(2, "0") + "-" + String(h.day).padStart(2, "0");
+      $("occYear").value = "";
     }
   });
   $("pdArchiveBtn").addEventListener("click", function(){
@@ -5453,7 +5584,7 @@ function init(){
     }
   });
   sb.auth.onAuthStateChange(function(event, session){
-    if (event === "SIGNED_OUT"){ user = null; cloudReady = false; syncMeta = null; showScreen("frontScreen"); }
+    if (event === "SIGNED_OUT"){ user = null; cloudReady = false; syncMeta = null; paidAccess = false; showScreen("frontScreen"); }
     else if (event === "PASSWORD_RECOVERY" && session && session.user){
       user = session.user;
       $("setPwIntro").textContent = "Set a new password for " + user.email + ".";
