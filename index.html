@@ -2488,8 +2488,12 @@ function setSeg(segEl, attr, val){
    the FIRST picked person (or "" when nobody is picked), and the
    picked set lives on the chips. Saving in add mode files one
    separate copy of the gift under each picked person, in a single
-   update() call. In edit mode the chips lock to the gift's own
-   person — an edit still touches only that one copy. */
+   update() call. In edit mode the chips single-pick instead:
+   tapping a name chooses just that person, and saving writes the
+   gift's person in place — that is how a gift moves to somebody
+   else. (The chips used to lock outright in edit mode, so a gift
+   could never be moved; Mary hit that on 2026-12-19.) An edit
+   still touches only that one copy. */
 function gfSetPicked(ids){
   var seg = $("gfPeopleSeg");
   Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
@@ -2576,7 +2580,18 @@ function buildGfPeopleChips(folks, pickedIds, lock){
   buildSeg(seg, "data-person", folks.map(function(p){ return {value: p.id, label: p.name}; }), "__gf_none__");
   Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
     b.addEventListener("click", function(){
-      var ids = gfPickedIds(), id = b.getAttribute("data-person");
+      var id = b.getAttribute("data-person");
+      if (editingGiftId){
+        /* Editing one copy: the chips pick ONE person. Tapping a
+           different name is how the gift moves to them; tapping the
+           name already picked just keeps it. The occasion list
+           follows the new name, and the gift's own occasion stays
+           picked — an edit should never quietly change it. */
+        gfSetPicked([id]);
+        fillOccasionSelect(id, $("gfOccasion").value || "");
+        return;
+      }
+      var ids = gfPickedIds();
       if (ids.indexOf(id) >= 0) ids = ids.filter(function(x){ return x !== id; });
       else ids.push(id);
       gfSetPicked(ids);
@@ -3112,8 +3127,9 @@ function openGiftForm(giftId, personId){
     return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
   }).join("");
   var pid = g ? g.personId : (personId || (folks[0] && folks[0].id) || "");
-  if (g) buildGfPeopleChips(state.people, [g.personId], true);
+  if (g) buildGfPeopleChips(state.people, [g.personId], false);
   else buildGfPeopleChips(folks, pid ? [pid] : [], false);
+  if (g) $("gfPersonHint").textContent = "Tap the name of who this gift is for — tap a different name to move it to them. Only this copy moves; the same gift saved for somebody else keeps its own details.";
   if (pid) $("gfPerson").value = pid;
   $("giftFormTitle").textContent = g ? "Edit gift" : "Add a gift";
   $("gfName").value = g ? (g.name || "") : "";
@@ -3154,12 +3170,15 @@ function readFileAsDataUrl(file, cb){
 }
 /* Multi-person save (2026-11-10): in add mode, saveGift files one
    copy of the gift per person picked on the chips — see M6 in the
-   gift-keeper-multi-person build notes. Edit mode is unchanged. */
+   gift-keeper-multi-person build notes. In edit mode the chips
+   single-pick, so pids[0] is the one person this copy belongs to
+   now; the edit branch below writes the fields (personId
+   included) onto the gift in place, which is what moves it. */
 function saveGift(){
   if (peekStop()) return;
   var name = $("gfName").value.trim();
-  var pids = editingGiftId ? [] : gfPickedIds();
-  var pid = editingGiftId ? $("gfPerson").value : (pids[0] || "");
+  var pids = gfPickedIds();
+  var pid = editingGiftId ? (pids[0] || $("gfPerson").value) : (pids[0] || "");
   var priceStr = $("gfPrice").value;
   var msg = $("gfMsg"); hideMsg(msg);
   if (!name){ showMsg(msg, "Give the gift a short name, like \u201Clavender soap\u201D."); return; }
